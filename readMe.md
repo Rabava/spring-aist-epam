@@ -1,5 +1,7 @@
 spring.datasource.password=Root123456!
 
+git diff 8ffc259 HEAD
+
 lsof -i :8080
 kill -9 15996
 
