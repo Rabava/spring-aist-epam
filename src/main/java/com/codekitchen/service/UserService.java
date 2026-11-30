@@ -46,4 +46,21 @@ public class UserService {
                 .findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new IllegalArgumentException("User with email = " + email + " not found"));
     }
+
+    @Transactional
+    public void deleteUserAsCurrentAdmin(int targetId) {
+        User currentUser = getCurrentUser();
+        User targetUser = findById(targetId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (targetUser.isSuperAdmin()) {
+            throw new SecurityException("Cannot delete super admin");
+        }
+        
+        if (targetUser.isAdmin() && !currentUser.isSuperAdmin()) {
+            throw new SecurityException("Only super admin can delete admins");
+        }
+
+        deleteById(targetId);
+    }
 }

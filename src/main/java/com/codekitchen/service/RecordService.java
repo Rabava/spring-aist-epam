@@ -59,10 +59,22 @@ public class RecordService {
     }
 
     public void updateRecordStatus(int id, RecordStatus newStatus) {
+        User currentUser = userService.getCurrentUser();
+        Record existingRecord = recordRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Record not found"));
+        if (existingRecord.getUser().getId() != currentUser.getId()) {
+            throw new SecurityException("Access denied: you don't own this record");
+        }
         recordRepository.update(id, newStatus);
     }
 
     public void deleteRecord(int id) {
+        User currentUser = userService.getCurrentUser();
+        Record existingRecord = recordRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Record not found"));
+        if (existingRecord.getUser().getId() != currentUser.getId()) {
+            throw new SecurityException("Access denied: you don't own this record");
+        }
         recordRepository.deleteById(id);
     }
 }

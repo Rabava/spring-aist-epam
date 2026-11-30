@@ -9,11 +9,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.codekitchen.entity.User;
 import com.codekitchen.entity.UserRole;
 import com.codekitchen.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Controller
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 public class PrivateAdminController {
     private final UserService userService;
     private static final String REDIRECT_ADMIN = "redirect:/admin";
+    private static final Logger log = LoggerFactory.getLogger(PrivateAdminController.class);
 
     public PrivateAdminController(UserService userService) {
         this.userService = userService;
@@ -48,18 +50,11 @@ public class PrivateAdminController {
 
     @PostMapping("/delete-user")
     public String deleteUser(@RequestParam int id) {
-        Optional<User> userToBeDeletedOptional = userService.findById(id);
-        if (userToBeDeletedOptional.isEmpty()) {
-            return REDIRECT_ADMIN;
+        try {
+            userService.deleteUserAsCurrentAdmin(id);
+        } catch (SecurityException e) {
+            log.warn("Security violation attempt: {}", e.getMessage());
         }
-
-        User userToBeDeleted = userToBeDeletedOptional.get();
-        User currentUser = userService.getCurrentUser();
-
-        if (userToBeDeleted.isSuperAdmin()) return REDIRECT_ADMIN;
-        if (userToBeDeleted.isAdmin() && !currentUser.isSuperAdmin()) return REDIRECT_ADMIN;
-
-        userService.deleteById(id);
         return REDIRECT_ADMIN;
     }
 }

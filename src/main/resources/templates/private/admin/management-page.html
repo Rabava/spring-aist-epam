@@ -26,6 +26,7 @@
                 </div>
                 <div class="record__controls">
                     <form action="/admin/delete-user" method="post" class="record__controls-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input th:value="${user.id}" type="hidden" name="id">
                         <button type="submit" class="button_type_close">
                             <svg width="24" height="24" viewBox="0 0 24 24">
@@ -45,6 +46,7 @@
         </div>
         <div th:with="isCandidatesToUpgradeEmpty=${candidatesToUpgrade == null or candidatesToUpgrade.isEmpty()}" class="form-container">
             <form action="/super-admin/make-user-admin" method="post" class="form-container__form">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="form-container__input-wrapper">
                     <select name="id" class="form-container__select">
                         <option th:if="${isCandidatesToUpgradeEmpty}" selected disabled>There are no users</option>

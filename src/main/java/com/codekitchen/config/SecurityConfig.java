@@ -29,7 +29,7 @@ public class SecurityConfig  {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf().disable()
+               // .csrf().disable()
                 .authorizeRequests()
                 .antMatchers("/swagger-ui.html",
                         "/swagger-ui/**",

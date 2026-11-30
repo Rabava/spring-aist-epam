@@ -19,6 +19,7 @@
         </div>
         <div class="filter-container">
             <form th:with="filter=${#strings.toLowerCase(param.filter)}" action="/account" method="get" class="filter-form">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="filter-form__input">
                     <input th:checked="${filter != 'active' and filter != 'done'}" type="radio" id="filter-form__status_all" name="filter" value="all">
                     <label for="filter-form__status_all">All</label>
@@ -46,6 +47,7 @@
                 </div>
                 <div class="record__controls">
                     <form th:if="${record.status.name == 'ACTIVE'}" action="/account/make-record-done" method="post" class="record__controls-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input th:value="${record.id}" type="hidden" name="id">
                         <input th:value="${#strings.toLowerCase(param.filter)}" type="hidden" name="filter">
                         <button type="submit" class="button_type_approve">
@@ -62,6 +64,7 @@
                         </button>
                     </form>
                     <form action="/account/delete-record" method="post" class="record__controls-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input th:value="${record.id}" type="hidden" name="id">
                         <input th:value="${#strings.toLowerCase(param.filter)}" type="hidden" name="filter">
                         <button type="submit" class="button_type_close">
@@ -75,6 +78,7 @@
         </div>
         <div class="management-container">
             <form action="/account/add-record" method="post" class="management-form">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <input type="text" name="title" placeholder="What needs to be done..." class="management-form__input">
                 <button type="submit" class="management-form__button">Add Record</button>
             </form>
