@@ -10,12 +10,10 @@ import com.codekitchen.entity.User;
 import com.codekitchen.entity.dto.RecordsContainerDto;
 import com.codekitchen.repository.RecordRepository;
 
-import com.codekitchen.controller.exception.ResourceNotFoundException;
-import org.springframework.security.access.AccessDeniedException;
-
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,7 +40,7 @@ public class RecordService {
             return new RecordsContainerDto(user.getName(), records, numberOfDoneRecords, numberOfActiveRecords);
         }
 
-        String filterModeInUpperCase = filterMode.toUpperCase();
+        String filterModeInUpperCase = filterMode.toUpperCase(Locale.ROOT);
         List<String> allowedFilterModes = Arrays.stream(RecordStatus.values())
             .map(status -> status.name())
                 .collect(Collectors.toList());
@@ -65,26 +63,28 @@ public class RecordService {
 
     public void updateRecordStatus(int id, RecordStatus newStatus) {
         User currentUser = userService.getCurrentUser();
-        Record existingRecord = recordRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Record not found"));
-
-        if (existingRecord.getUser().getId() != currentUser.getId()) {
-            throw new AccessDeniedException(
-                    "Access denied: you don't own this record");
+        int updatedRows = recordRepository.updateByIdAndUserId(
+                id,
+                currentUser.getId(),
+                newStatus
+        );
+        if (updatedRows == 0) {
+            throw new ResourceNotFoundException(
+                    "Record not found or no longer accessible"
+            );
         }
-        recordRepository.update(id, newStatus);
     }
 
     public void deleteRecord(int id) {
         User currentUser = userService.getCurrentUser();
-        Record existingRecord = recordRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Record not found"));
-        if (existingRecord.getUser().getId() != currentUser.getId()) {
-            throw new AccessDeniedException(
-                    "Access denied: you don't own this record");
+        int deletedRows = recordRepository.deleteByIdAndUserId(
+                id,
+                currentUser.getId()
+        );
+        if (deletedRows == 0) {
+            throw new ResourceNotFoundException(
+                    "Record not found or no longer accessible"
+            );
         }
-        recordRepository.deleteById(id);
     }
 }

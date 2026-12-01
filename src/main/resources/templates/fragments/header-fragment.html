@@ -13,7 +13,7 @@
         <div class="navbar-container__left-menu">
             <a th:href="@{/}" class="navbar-container__link">Home</a>
             <a th:href="@{/account}" class="navbar-container__link">Account</a>
-            <a th:href="@{/admin}" class="navbar-container__link">Management</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'SUPER_ADMIN')" th:href="@{/admin}" class="navbar-container__link">Management</a>
         </div>
 
         <!-- Right controls -->

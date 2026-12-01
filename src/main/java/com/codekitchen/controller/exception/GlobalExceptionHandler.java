@@ -17,7 +17,6 @@ import javax.servlet.http.HttpServletRequest;
 @Controller
 @ControllerAdvice
 public class GlobalExceptionHandler implements ErrorController {
-
     private static final Logger log =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
 

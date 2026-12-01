@@ -1,7 +1,32 @@
-super-admin@gmail.com 2
-admin@gmail.com 1
-test1@gmail.com 0 
-test@gmail.com 0
+## Database configuration
+
+The application uses MySQL.
+
+1. Create a MySQL database:
+
+```sql
+CREATE DATABASE testphones;
+```
+
+2. Copy `src/main/resources/application.properties.example` to `src/main/resources/application.properties`.
+
+3. Configure the following environment variables:
+
+| Variable | Description |
+|---|---|
+| `DB_URL` | JDBC URL of the MySQL database |
+| `DB_USERNAME` | MySQL username |
+| `DB_PASSWORD` | MySQL password |
+
+Example for a local environment:
+
+```bash
+export DB_URL=jdbc:mysql://localhost:3306/testphones
+export DB_USERNAME=root
+export DB_PASSWORD=your_password
+```
+
+Do not commit real database credentials to the repository.
 
 1) Go to 
 https://start.spring.io/

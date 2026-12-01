@@ -36,6 +36,30 @@ public class UserService {
     }
 
     public void updateRole(int id, UserRole newRole) {
+        User currentUser = getCurrentUser();
+        // Only super admin can change user roles
+        if (!currentUser.isSuperAdmin()) {
+            throw new AccessDeniedException(
+                    "Only super admin can change user roles");
+        }
+        if (newRole != UserRole.ADMIN) {
+            throw new AccessDeniedException(
+                    "Only promotion to ADMIN is allowed");
+        }
+        User targetUser = findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+        // Super admin cannot change their own role
+        if (currentUser.getId() == targetUser.getId()) {
+            throw new AccessDeniedException(
+                    "You cannot change your own role");
+        }
+        // Only regular users can be promoted
+        if (!targetUser.isSimpleUser()) {
+            throw new AccessDeniedException(
+                    "Only regular users can be promoted to admin");
+        }
+
         userRepository.updateRole(id, newRole);
     }
 
@@ -54,21 +78,32 @@ public class UserService {
 
     @Transactional
     public void deleteUserAsCurrentAdmin(int targetId) {
-        User currentUser = getCurrentUser();
+        User currentUser = getCurrentUser();      
+        // Only admins and super admins can delete users
+        if (!currentUser.isAdmin() && !currentUser.isSuperAdmin()) {
+            throw new AccessDeniedException(
+                    "Only admins can delete users");
+        }
         User targetUser = findById(targetId)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException("User not found"));
-
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+        // Users cannot delete themselves
+        if (currentUser.getId() == targetUser.getId()) {
+            throw new AccessDeniedException(
+                    "You cannot delete your own account");
+        }
+        // Super admin accounts are protected
         if (targetUser.isSuperAdmin()) {
             throw new AccessDeniedException(
                     "Cannot delete super admin");
         }
-
+        // Only super admin can delete another admin
         if (targetUser.isAdmin() && !currentUser.isSuperAdmin()) {
             throw new AccessDeniedException(
                     "Only super admin can delete admins");
         }
 
-        deleteById(targetId);
+        userRepository.delete(targetUser);
     }
+
 }

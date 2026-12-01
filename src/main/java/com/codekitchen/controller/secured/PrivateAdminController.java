@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.codekitchen.entity.User;
 import com.codekitchen.entity.UserRole;
 import com.codekitchen.service.UserService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory; 
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -22,7 +20,6 @@ import java.util.stream.Collectors;
 public class PrivateAdminController {
     private final UserService userService;
     private static final String REDIRECT_ADMIN = "redirect:/admin";
-    private static final Logger log = LoggerFactory.getLogger(PrivateAdminController.class);
 
     public PrivateAdminController(UserService userService) {
         this.userService = userService;

@@ -2,6 +2,8 @@ package com.codekitchen.entity;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -21,6 +23,7 @@ public class Record {
     @Column(name = "title", nullable = false, length = 100)
     private String title;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private RecordStatus status;
 

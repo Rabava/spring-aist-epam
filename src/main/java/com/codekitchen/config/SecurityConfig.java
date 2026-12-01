@@ -30,17 +30,29 @@ public class SecurityConfig  {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeRequests()
-                .antMatchers("/swagger-ui.html",
+                .antMatchers(
+                        "/swagger-ui.html",
                         "/swagger-ui/**",
                         "/v3/api-docs/**",
                         "/v3/api-docs",
                         "/swagger-resources/**",
-                        "/webjars/**").permitAll()
+                        "/webjars/**"
+                ).permitAll()
+                .antMatchers(
+                        "/css/**",
+                        "/js/**",
+                        "/images/**"
+                ).permitAll()
                 .antMatchers("/", "/registration", "/error").permitAll()
-                .antMatchers("/account/**").hasAnyRole(UserRole.USER.name(), UserRole.ADMIN.name(), UserRole.SUPER_ADMIN.name())
-                .antMatchers("/admin/**").hasAnyRole(UserRole.ADMIN.name(), UserRole.SUPER_ADMIN.name())
-                .antMatchers("/super-admin/**").hasRole(UserRole.SUPER_ADMIN.name())
-                .and().formLogin().loginPage("/login").permitAll().usernameParameter("email").defaultSuccessUrl("/account")
+                .antMatchers("/account/**")
+                .hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
+                .antMatchers("/admin/**")
+                .hasAnyRole("ADMIN", "SUPER_ADMIN")
+                .antMatchers("/super-admin/**")
+                .hasRole("SUPER_ADMIN")
+                .anyRequest().authenticated()
+                .and().formLogin().loginPage("/login").permitAll().usernameParameter("email")
+                .defaultSuccessUrl("/account", true)
                 .and().logout().logoutUrl("/logout").permitAll()
                 .and().build();
     }
