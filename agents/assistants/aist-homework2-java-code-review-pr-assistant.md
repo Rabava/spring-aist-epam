@@ -181,3 +181,12 @@ Perform a Codebase Analysis for the spring-aist-epam project based on the provid
 I want you to understand the layered architecture (Controller, Service, Repository, Entity).
 Please explain the main application flows, identify the relationships between the classes, and point out any confirmed architectural inconsistencies or technical debt.
 Use the 'Codebase Analysis' output format from your instructions.
+
+# EXAMPLE INTERACTIONS2:
+Perform a Pull Request Review for the following changes.
+Here is the Git diff of my changes:
+The surrounding context is available in the Data Source.
+I have fixed the critical IDOR vulnerability, enabled CSRF protection, and added @Enumerated(EnumType.STRING).
+Please review my changes. Focus on business logic, potential bugs, validation, and security.
+Please follow the 'Code Review and Pull Request Review' output format from your instructions.
+See diff my_changes.diff

@@ -1,38 +1,82 @@
 
-.navbar-wrapper {
-    display: flex;
-    justify-content: center;
-    margin-top: 30px;
-}
+/* ===== Header layout override ===== */
 
 .navbar-container {
-    display: flex;
-    justify-content: space-between;
-    width: 700px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    width: calc(100% - 70px) !important;
+    min-height: 50px;
+    margin: 0 35px !important;
+    padding: 0 14px !important;
+    box-sizing: border-box;
+
+    background-color: #283035 !important;
+    border-radius: 12px !important;
 }
 
-.navbar-container__left-menu, .navbar-container__right-menu {
-    display: flex;
+/* Left navigation */
+.navbar-container__left-menu {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 14px !important;
 }
 
-.navbar-container__controls {
-    margin-right: 24px;
+.navbar-container__link,
+.navbar-container__link:visited,
+.navbar-container__link:hover,
+.navbar-container__link:active {
+    color: #e5e7eb !important;
+    text-decoration: none !important;
+    font-size: 16px;
 }
 
-.navbar-container__controls:nth-last-child(1) {
-    margin-right: 0;
+/* Right navigation */
+.navbar-container__right-menu {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 14px !important;
+    margin-left: auto !important;
 }
 
-.navbar-container__controls-text {
-    color: #cfd9e0;
-    margin-right: 8px;
+/* User */
+.navbar-container__user {
+    color: #e5e7eb !important;
+    white-space: nowrap;
 }
 
-.navbar-container__controls-link {
-    text-decoration: none;
-    color: #cfd9e0;
+/* Logout */
+.navbar-container__logout-form {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    margin: 0 !important;
 }
 
-.navbar-container__controls-link:hover {
-    color: #fff;
+.navbar-container__logout-button {
+    color: #e5e7eb !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* Globe */
+.navbar-container__globe {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #e5e7eb !important;
+    flex-shrink: 0;
+}
+
+.navbar-container__globe {
+    color: #38bdf8 !important;
 }

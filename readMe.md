@@ -1,46 +1,7 @@
-spring.datasource.password=Root123456!
-
-git diff 8ffc259 HEAD
-
-lsof -i :8080
-kill -9 15996
-
-hw2/java-code-review-agent
-main
-
-git remote add origin https://github.com/Rabava/spring-aist-epam.git
-git remote set-url origin https://github.com/Rabava/spring-aist-epam.git
-git remote -v
-git status
-
-
-git switch -c hw2/java-code-review-agent
-git restore --staged .
-
-git add \
-  src/main/java/com/codekitchen/SpringAistApplication.java \
-  src/main/java/com/codekitchen/config \
-  src/main/java/com/codekitchen/controller \
-  src/main/java/com/codekitchen/entity \
-  src/main/java/com/codekitchen/repository \
-  src/main/java/com/codekitchen/service \
-  src/main/resources/static \
-  src/main/resources/templates \
-  src/test/java/com/codekitchen/SpringAistApplicationTests.java
-
-git commit -m "AIST-2: Add codebase for HW2 code review agent"
-
-  git status --short --branch
-  git diff --cached --stat
-
-
-git config user.name
-git config user.email
-
-
-git commit -m "AIST-1: initial commit of spring-aist-epam project"
-git push -u origin main
-git push -u origin hw2/java-code-review-agent
+super-admin@gmail.com 2
+admin@gmail.com 1
+test1@gmail.com 0 
+test@gmail.com 0
 
 1) Go to 
 https://start.spring.io/

@@ -10,7 +10,7 @@ import com.codekitchen.entity.User;
 import com.codekitchen.entity.UserRole;
 import com.codekitchen.service.UserService;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.LoggerFactory; 
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -50,11 +50,8 @@ public class PrivateAdminController {
 
     @PostMapping("/delete-user")
     public String deleteUser(@RequestParam int id) {
-        try {
-            userService.deleteUserAsCurrentAdmin(id);
-        } catch (SecurityException e) {
-            log.warn("Security violation attempt: {}", e.getMessage());
-        }
+        userService.deleteUserAsCurrentAdmin(id);
+
         return REDIRECT_ADMIN;
     }
 }

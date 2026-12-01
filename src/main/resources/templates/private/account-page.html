@@ -19,7 +19,6 @@
         </div>
         <div class="filter-container">
             <form th:with="filter=${#strings.toLowerCase(param.filter)}" action="/account" method="get" class="filter-form">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="filter-form__input">
                     <input th:checked="${filter != 'active' and filter != 'done'}" type="radio" id="filter-form__status_all" name="filter" value="all">
                     <label for="filter-form__status_all">All</label>

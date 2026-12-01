@@ -8,6 +8,9 @@ import com.codekitchen.entity.User;
 import com.codekitchen.entity.UserRole;
 import com.codekitchen.repository.UserRepository;
 
+import com.codekitchen.controller.exception.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -43,22 +46,27 @@ public class UserService {
     public User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository
-                .findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new IllegalArgumentException("User with email = " + email + " not found"));
+            .findByEmailIgnoreCase(email)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                            "Authenticated user = " + email + " was not found"));
     }
 
     @Transactional
     public void deleteUserAsCurrentAdmin(int targetId) {
         User currentUser = getCurrentUser();
         User targetUser = findById(targetId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("User not found"));
 
         if (targetUser.isSuperAdmin()) {
-            throw new SecurityException("Cannot delete super admin");
+            throw new AccessDeniedException(
+                    "Cannot delete super admin");
         }
-        
+
         if (targetUser.isAdmin() && !currentUser.isSuperAdmin()) {
-            throw new SecurityException("Only super admin can delete admins");
+            throw new AccessDeniedException(
+                    "Only super admin can delete admins");
         }
 
         deleteById(targetId);

@@ -2,11 +2,16 @@ package com.codekitchen.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.codekitchen.controller.exception.ResourceNotFoundException;
 import com.codekitchen.entity.Record;
 import com.codekitchen.entity.RecordStatus;
 import com.codekitchen.entity.User;
 import com.codekitchen.entity.dto.RecordsContainerDto;
 import com.codekitchen.repository.RecordRepository;
+
+import com.codekitchen.controller.exception.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -61,9 +66,12 @@ public class RecordService {
     public void updateRecordStatus(int id, RecordStatus newStatus) {
         User currentUser = userService.getCurrentUser();
         Record existingRecord = recordRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Record not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Record not found"));
+
         if (existingRecord.getUser().getId() != currentUser.getId()) {
-            throw new SecurityException("Access denied: you don't own this record");
+            throw new AccessDeniedException(
+                    "Access denied: you don't own this record");
         }
         recordRepository.update(id, newStatus);
     }
@@ -71,9 +79,11 @@ public class RecordService {
     public void deleteRecord(int id) {
         User currentUser = userService.getCurrentUser();
         Record existingRecord = recordRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Record not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Record not found"));
         if (existingRecord.getUser().getId() != currentUser.getId()) {
-            throw new SecurityException("Access denied: you don't own this record");
+            throw new AccessDeniedException(
+                    "Access denied: you don't own this record");
         }
         recordRepository.deleteById(id);
     }

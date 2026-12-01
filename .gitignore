@@ -1,3 +1,8 @@
+onlyMe.txt
+# Local configuration with credentials
+src/main/resources/application.properties
+# Local review patch
+my_changes.diff
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar

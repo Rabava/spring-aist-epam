@@ -32,7 +32,6 @@ public class PrivateAccountController {
         return "private/account-page";
     }
 
-    //@RequestMapping(value = "/add-record", method = RequestMethod.POST)
     @Operation(summary = "Add Record")
     @PostMapping("/add-record")
     public String addRecord(@RequestParam String title) {
@@ -40,7 +39,6 @@ public class PrivateAccountController {
         return REDIRECT_FULL_URL;
     }
 
-    //@RequestMapping(value = "/make-record-done", method = RequestMethod.POST)
     @PostMapping("/make-record-done")
     public String makeRecordDone(@RequestParam int id,
                                  @RequestParam(name = "filter", required = false) String filterMode) {

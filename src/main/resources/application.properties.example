@@ -1,0 +1,12 @@
+# DB
+spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/testphones}
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD}
+
+# Hibernate
+spring.jpa.hibernate.ddl-auto=update
+
+# Hikari CP
+spring.datasource.hikari.maximum-pool-size=8
+
+server.servlet.session.timeout=30m
