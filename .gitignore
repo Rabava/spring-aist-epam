@@ -1,8 +1,20 @@
+# Local configuration with credentials
+src/main/resources/application.properties
+
+# Local review patch
+my_changes.diff
+
+# Local/private notes
+onlyMe.txt
+
+# Build output
 HELP.md
 target/
-.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
 
 ### STS ###
 .apt_generated

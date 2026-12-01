@@ -1,10 +1,10 @@
-package com.codekitchen.demo;
+package com.codekitchen;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class DemoApplicationTests {
+class SpringAistApplicationTests {
 
 	@Test
 	void contextLoads() {
