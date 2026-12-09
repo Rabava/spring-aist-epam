@@ -11,7 +11,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import com.codekitchen.entity.User;
-import com.codekitchen.entity.UserRole;
 import com.codekitchen.repository.UserRepository;
 
 import java.util.Collections;

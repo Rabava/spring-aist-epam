@@ -169,10 +169,13 @@ A human developer always makes the final decision on code changes, Pull Request 
 aist_github
 
 ## Tools
+- Datasource Context:
+    aist_github
 - Codebase Tools:
     Read Files Content
+    Get Repository File Tree
 - GIt: 
-    git-2026-10-29_16-01 (user)
+    github-spring-aist-epam (user)
     Get Pull/Merge Request Changes
 
 ## Prompt Variables
@@ -190,3 +193,19 @@ I have fixed the critical IDOR vulnerability, enabled CSRF protection, and added
 Please review my changes. Focus on business logic, potential bugs, validation, and security.
 Please follow the 'Code Review and Pull Request Review' output format from your instructions.
 See diff my_changes.diff
+
+# EXAMPLE INTERACTIONS3:
+Perform a Test Analysis and generate a Pull Request description for the final state of my changes.
+
+Context: In the previous review, you identified several issues (hardcoded password, != comparison for Integers, CSRF on GET forms, exception handling). I have fixed all of them in the following diff. The full updated code is available in the Data Source (branch hw2/java-code-review-agent).
+
+Please do the following:
+
+Test Analysis: Based on the entire project (Data Source) and the changes, identify missing unit and integration tests. Suggest specific test scenarios for UserService and RecordService (especially for authorization/IDOR and CSRF).
+
+PR Preparation: Generate a structured Pull Request title and description. Summarize the business purpose, the technical implementation (including the fixes you suggested previously), and list the testing performed (or recommended).
+
+Please follow the 'Test Analysis' and 'Pull Request Preparation' output formats from your instructions.
+
+Here is the diff of my fixes:
+my_changes.diff
