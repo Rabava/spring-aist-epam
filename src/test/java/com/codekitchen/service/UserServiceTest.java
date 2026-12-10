@@ -8,7 +8,8 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
-import com.codekitchen.controller.exception.ResourceNotFoundException;
+import com.codekitchen.exception.EmailAlreadyExistsException;
+import com.codekitchen.exception.ResourceNotFoundException;
 import com.codekitchen.entity.User;
 import com.codekitchen.entity.UserRole;
 import com.codekitchen.repository.UserRepository;
@@ -237,6 +238,22 @@ class UserServiceTest {
             userService.deleteUserAsCurrentAdmin(2);
 
             then(userRepository).should().delete(target);
+        }
+    }
+
+    @Nested
+    class Save {
+
+        @Test
+        void should_throwEmailAlreadyExistsException_when_emailAlreadyInDb() {
+            User newUser = user(3, UserRole.USER);
+            given(userRepository.findByEmailIgnoreCase(newUser.getEmail()))
+                    .willReturn(Optional.of(new User()));
+
+            assertThatThrownBy(() -> userService.save(newUser))
+                    .isInstanceOf(EmailAlreadyExistsException.class);
+
+            then(userRepository).should(never()).save(any());
         }
     }
 

@@ -23,6 +23,9 @@
                 <div class="form-container__input-wrapper">
                     <input type="password" name="password" placeholder="Enter your password" class="form-container__input" required>
                 </div>
+                <div th:if="${registrationError}" class="form-container__warning-wrapper">
+                    <span class="form-container__warning" th:text="${registrationError}"></span>
+                </div>
                 <div class="form-container__button-wrapper">
                     <button type="submit" class="form-container__button">Sign up</button>
                 </div>

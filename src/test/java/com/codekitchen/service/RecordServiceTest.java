@@ -9,7 +9,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
-import com.codekitchen.controller.exception.ResourceNotFoundException;
+import com.codekitchen.exception.ResourceNotFoundException;
 import com.codekitchen.entity.Record;
 import com.codekitchen.entity.RecordStatus;
 import com.codekitchen.entity.User;

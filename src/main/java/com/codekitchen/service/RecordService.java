@@ -3,7 +3,7 @@ package com.codekitchen.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.codekitchen.controller.exception.ResourceNotFoundException;
+import com.codekitchen.exception.ResourceNotFoundException;
 import com.codekitchen.entity.Record;
 import com.codekitchen.entity.RecordStatus;
 import com.codekitchen.entity.User;

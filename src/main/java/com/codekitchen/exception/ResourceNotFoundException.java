@@ -1,4 +1,4 @@
-package com.codekitchen.controller.exception;
+package com.codekitchen.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
 

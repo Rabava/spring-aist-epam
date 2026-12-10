@@ -2,6 +2,7 @@ package com.codekitchen.controller.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.codekitchen.exception.ResourceNotFoundException;
 import org.springframework.boot.web.servlet.error.ErrorController;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;

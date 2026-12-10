@@ -8,7 +8,8 @@ import com.codekitchen.entity.User;
 import com.codekitchen.entity.UserRole;
 import com.codekitchen.repository.UserRepository;
 
-import com.codekitchen.controller.exception.ResourceNotFoundException;
+import com.codekitchen.exception.EmailAlreadyExistsException;
+import com.codekitchen.exception.ResourceNotFoundException;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
@@ -32,6 +33,9 @@ public class UserService {
     }
 
     public void save(@NonNull User user) {
+        if (userRepository.findByEmailIgnoreCase(user.getEmail()).isPresent()) {
+            throw new EmailAlreadyExistsException(user.getEmail());
+        }
         userRepository.save(user);
     }
 
