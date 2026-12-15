@@ -13,10 +13,21 @@ public class PrivateSuperAdminController {
     private final UserService userService;
     private static final String REDIRECT_ADMIN = "redirect:/admin";
 
+    /**
+     * Creates the super-admin controller with its user service.
+     *
+     * @param userService the service used for user operations
+     */
     public PrivateSuperAdminController(UserService userService) {
         this.userService = userService;
     }
 
+    /**
+     * Promotes the specified user to the admin role.
+     *
+     * @param id the ID of the user to promote
+     * @return the redirect to the admin page
+     */
     @PostMapping("/make-user-admin")
     public String makeUserAdmin(@RequestParam int id) {
         userService.updateRole(id, UserRole.ADMIN);

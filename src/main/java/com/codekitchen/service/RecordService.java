@@ -22,11 +22,24 @@ public class RecordService {
     private final UserService userService;
     private final RecordRepository recordRepository;
 
+    /**
+     * Creates a record service with the required user and record services.
+     *
+     * @param userService the service used to access the current user
+     * @param recordRepository the repository used to persist records
+     */
     public RecordService(UserService userService, RecordRepository recordRepository) {
         this.userService = userService;
         this.recordRepository = recordRepository;
     }
 
+    /**
+     * Retrieves the current user's records, optionally filtering by record status.
+     * A null, blank, or unrecognized filter leaves the records unfiltered.
+     *
+     * @param filterMode the status name to filter by, or null or blank for all records
+     * @return the user's records and the total counts of done and active records
+     */
     @Transactional(readOnly = true)
     public RecordsContainerDto findAllRecords(String filterMode) {
         User user = userService.getCurrentUser();      
@@ -54,6 +67,11 @@ public class RecordService {
         }
     }
 
+    /**
+     * Creates a record for the current user when the title is not null or blank.
+     *
+     * @param title the title of the record to create
+     */
     public void saveRecord(String title) {
         if (title != null && !title.isBlank()) {
             User user = userService.getCurrentUser();
@@ -61,6 +79,13 @@ public class RecordService {
         }
     }
 
+    /**
+     * Updates the status of a record belonging to the current user.
+     *
+     * @param id the ID of the record to update
+     * @param newStatus the status to assign to the record
+     * @throws ResourceNotFoundException if the record is not found or is not accessible
+     */
     public void updateRecordStatus(int id, RecordStatus newStatus) {
         User currentUser = userService.getCurrentUser();
         int updatedRows = recordRepository.updateByIdAndUserId(
@@ -75,6 +100,12 @@ public class RecordService {
         }
     }
 
+    /**
+     * Deletes a record belonging to the current user.
+     *
+     * @param id the ID of the record to delete
+     * @throws ResourceNotFoundException if the record is not found or is not accessible
+     */
     public void deleteRecord(int id) {
         User currentUser = userService.getCurrentUser();
         int deletedRows = recordRepository.deleteByIdAndUserId(

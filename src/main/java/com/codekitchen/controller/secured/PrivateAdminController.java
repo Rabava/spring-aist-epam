@@ -21,10 +21,21 @@ public class PrivateAdminController {
     private final UserService userService;
     private static final String REDIRECT_ADMIN = "redirect:/admin";
 
+    /**
+     * Creates the admin controller with its user service.
+     *
+     * @param userService the service used for user operations
+     */
     public PrivateAdminController(UserService userService) {
         this.userService = userService;
     }
 
+    /**
+     * Displays the admin management page with users available for the current admin's actions.
+     *
+     * @param model the model to populate with the current user's name and user candidates
+     * @return the admin management page view name
+     */
     @GetMapping
     public String getManagementPage(Model model) {
         User user = userService.getCurrentUser();
@@ -45,6 +56,12 @@ public class PrivateAdminController {
         return "private/admin/management-page";
     }
 
+    /**
+     * Deletes the specified user on behalf of the current admin.
+     *
+     * @param id the ID of the user to delete
+     * @return the redirect to the admin page
+     */
     @PostMapping("/delete-user")
     public String deleteUser(@RequestParam int id) {
         userService.deleteUserAsCurrentAdmin(id);

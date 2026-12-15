@@ -18,10 +18,22 @@ public class PrivateAccountController {
     private final RecordService recordService;
     private final String REDIRECT_FULL_URL = "redirect:/account";
 
+    /**
+     * Creates the account controller with its record service.
+     *
+     * @param recordService the service used for record operations
+     */
     public PrivateAccountController(RecordService recordService) {
         this.recordService = recordService;
     }
 
+    /**
+     * Displays the current user's records and record counts, optionally filtered by status.
+     *
+     * @param model the model to populate with account and record data
+     * @param filterMode the optional record status filter
+     * @return the account page view name
+     */
     @GetMapping
     public String getMainPage(Model model, @RequestParam(name = "filter", required = false) String filterMode) {
         RecordsContainerDto records = recordService.findAllRecords(filterMode);
@@ -32,6 +44,12 @@ public class PrivateAccountController {
         return "private/account-page";
     }
 
+    /**
+     * Adds a record for the current user and redirects to the account page.
+     *
+     * @param title the title of the record to add
+     * @return the redirect to the account page
+     */
     @Operation(summary = "Add Record")
     @PostMapping("/add-record")
     public String addRecord(@RequestParam String title) {
@@ -39,6 +57,13 @@ public class PrivateAccountController {
         return REDIRECT_FULL_URL;
     }
 
+    /**
+     * Marks a record as done and redirects to the account page.
+     *
+     * @param id the ID of the record to update
+     * @param filterMode the optional filter to preserve in the redirect URL
+     * @return the account page redirect, including the filter when it is not blank
+     */
     @PostMapping("/make-record-done")
     public String makeRecordDone(@RequestParam int id,
                                  @RequestParam(name = "filter", required = false) String filterMode) {
@@ -46,6 +71,13 @@ public class PrivateAccountController {
         return REDIRECT_FULL_URL + (!StringUtils.isBlank(filterMode) ? "?filter=" + filterMode : "");
     }
 
+    /**
+     * Deletes a record and redirects to the account page.
+     *
+     * @param id the ID of the record to delete
+     * @param filterMode the optional filter to preserve in the redirect URL
+     * @return the account page redirect, including the filter when it is not blank
+     */
     @Operation(summary = "Delete Record")
     @PostMapping("/delete-record")
     public String deleteRecord(@RequestParam int id,

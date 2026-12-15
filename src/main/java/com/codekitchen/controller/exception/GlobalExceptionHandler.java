@@ -21,6 +21,13 @@ public class GlobalExceptionHandler implements ErrorController {
     private static final Logger log =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    /**
+     * Handles servlet errors using the status code stored on the request.
+     * Missing, invalid, or non-error status codes are treated as internal server errors.
+     *
+     * @param request the request containing the servlet error status
+     * @return the error page and corresponding HTTP status
+     */
     @RequestMapping("/error")
     public ModelAndView handleServletError(HttpServletRequest request) {
 
@@ -40,6 +47,12 @@ public class GlobalExceptionHandler implements ErrorController {
         return createErrorPage(status);
     }
 
+    /**
+     * Handles a missing resource by returning the not-found error page.
+     *
+     * @param exception the exception describing the missing resource
+     * @return the not-found error page with HTTP status 404
+     */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ModelAndView handleNotFound(ResourceNotFoundException exception) {
 
@@ -48,6 +61,12 @@ public class GlobalExceptionHandler implements ErrorController {
         return createErrorPage(HttpStatus.NOT_FOUND);
     }
 
+    /**
+     * Handles a denied access attempt by returning the forbidden error page.
+     *
+     * @param exception the exception describing the denied access
+     * @return the forbidden error page with HTTP status 403
+     */
     @ExceptionHandler(AccessDeniedException.class)
     public ModelAndView handleAccessDenied(AccessDeniedException exception) {
 
@@ -56,6 +75,12 @@ public class GlobalExceptionHandler implements ErrorController {
         return createErrorPage(HttpStatus.FORBIDDEN);
     }
 
+    /**
+     * Handles an otherwise unhandled exception by returning the common error page.
+     *
+     * @param exception the unhandled exception
+     * @return the common error page with HTTP status 500
+     */
     @ExceptionHandler(Exception.class)
     public ModelAndView handleUnexpectedException(Exception exception) {
 
