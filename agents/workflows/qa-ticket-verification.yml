@@ -1,0 +1,451 @@
+## PATH https://codemie.lab.epam.com/workflows/3532c05b-c338-404d-963b-b77b7ab96a20/edit
+## NAME: AIST Jira-to-Browser QA Bot
+## DESCRIPTION: Automates QA verification of Jira tickets using browser testing
+
+##
+read_ticket - (Read the ticket)
+decide_what_to_test - (Decided what to test. Analyzes the acceptance criteria (AC) and determines which specific tests to run—e.g., Happy Path, duplicate entries, CSRF.)
+verify_app_health - (Verified that the site is functional. Opens the browser and confirms that the site is up and running—e.g., the login page loads.)
+check_health_decision – Health-check logic. If the site is down, the process stops. If it is functional, it signals to "continue."
+execute_relevant_tests - (The AI ​​opens the browser, navigates the site, and performs checks for registration, duplicate entries, and CSRF.)
+final_decision - (The AI ​​summarizes the results: "All checks complete, no bugs found. DECISION: PASS.")
+human_review pause – click "Continue"
+update_jira - (Generates a report in Jira. And create bug if necessary)
+end
+##
+
+## ticket_url: https://jiraeu.epam.com/browse/EPMESPROAD-12150
+## app_url: https://corridor-heroism-herself.ngrok-free.dev
+
+#cloudflared tunnel --url http://localhost:8080
+
+ticket_url: https://jiraeu.epam.com/browse/EPMESPROAD-12150
+app_url: https://wrapping-jam-agency-fame.trycloudflare.com
+##
+
+inputs:
+  - name: ticket_url
+    type: string
+    required: true
+    description: Jira ticket URL, e.g. https://jiraeu.epam.com/browse/EPMESPROAD-12150
+  - name: app_url
+    type: string
+    default: http://host.docker.internal:8080
+    description: Base URL reachable from Puppeteer MCP container
+
+assistants:
+  - id: jira_agent
+    assistant_id: 927f9d08-8fe5-4481-9235-61ae70897b9b
+  - id: qa_decision_llm
+    assistant_id: 52349b76-5a18-4703-9d67-9c3f09aaf309
+  - id: browser_tester
+    assistant_id: 52349b76-5a18-4703-9d67-9c3f09aaf309
+
+states:
+  - id: read_ticket
+    assistant_id: jira_agent
+    task: |
+      Read the Jira ticket at {{ticket_url}} and extract:
+      1. Issue key
+      2. Summary
+      3. Description
+      4. Acceptance criteria (numbered list)
+      5. Current status
+      Return as structured summary.
+    next:
+      state_id: decide_what_to_test
+  - id: decide_what_to_test
+    assistant_id: qa_decision_llm
+    task: |
+      You are a QA Lead. Based on the Acceptance Criteria from the ticket,
+      decide which test scenarios are RELEVANT for this ticket.
+
+      Ticket AC: {{read_ticket}}
+
+      Available test scenarios (choose ONLY the relevant ones):
+      - HAPPY_PATH: User can open /registration, fill form, submit, 
+        get redirected to /account. Verifies AC about form fields, 
+        submission, redirect.
+      - DUPLICATE_EMAIL: User tries to register with already-used email,
+        gets redirected back to /registration with error message.
+      - CSRF_TOKEN: Hidden input _csrf exists and is non-empty in the form.
+      - ERROR_HANDLING: Invalid inputs (blank name, invalid email) are rejected.
+
+      DEPENDENCY RULES (mandatory):
+      - If DUPLICATE_EMAIL is selected → HAPPY_PATH must also be selected
+        (need to create user first)
+      - CSRF_TOKEN can run independently
+
+      Output STRICT JSON:
+      {
+        "tests_to_run": ["HAPPY_PATH", "DUPLICATE_EMAIL", "CSRF_TOKEN"],
+        "reasoning": "one sentence per test explaining why it's relevant",
+        "tests_to_skip": ["ERROR_HANDLING"],
+        "skip_reasoning": "why skipped"
+      }
+    next:
+      state_id: verify_app_health
+  - id: verify_app_health
+    assistant_id: browser_tester
+    task: |
+      Open {{app_url}}/login using the browser.
+      If page loads (HTTP 200, form visible): report "APPLICATION_OK"
+      If error or timeout: report "APPLICATION_UNREACHABLE"
+    next:
+      state_id: check_health_decision
+  - id: check_health_decision
+    assistant_id: qa_decision_llm
+    task: |
+      Health check: {{verify_app_health}}
+      If "APPLICATION_UNREACHABLE": Output "ABORT"
+      Otherwise: Output "PROCEED"
+    next:
+      state_id: execute_relevant_tests
+  - id: execute_relevant_tests
+    assistant_id: browser_tester
+    task: |
+      You are an E2E QA Engineer. Execute ONLY the tests listed below
+      (decided by QA Lead based on ticket AC).
+
+      Tests to run: {{decide_what_to_test}}
+      App URL: {{app_url}}
+
+      IMPORTANT RULES:
+      1. Execute tests in order: CSRF_TOKEN → HAPPY_PATH → DUPLICATE_EMAIL
+      2. For each test, return structured JSON with status and evidence.
+      3. If ngrok/cloudflare interstitial appears (title contains "ERR_NGROK" 
+         or "You are about to visit"), click "Visit Site" and wait 3000ms.
+      4. Use page.url() for URL capture (NOT window.location.href).
+      5. For error messages, check these selectors in order:
+         - '.form-container__warning' (PRIMARY for this app)
+         - '.error', '.alert', '.alert-danger', '[role="alert"]' (fallbacks)
+
+      TEST DEFINITIONS:
+
+      [CSRF_TOKEN]
+      1. Navigate to {{app_url}}/registration
+      2. Check for hidden input[name='_csrf']
+      3. Verify value is non-empty
+      4. Return: csrf_present (bool), csrf_value_length (int)
+
+      [HAPPY_PATH]
+      1. Navigate to {{app_url}}/registration
+      2. Verify form fields: input[name='name'], input[name='email'], 
+         input[name='password']
+      3. Generate unique email: "qa_test_" + random 4-digit + "@example.com"
+      4. Fill: name="TestUser", email=[UNIQUE], password="123456"
+      5. Click submit, wait 8000ms for navigation
+      6. Capture: final_url, page_title, error_visible
+      7. SAVE the unique email for cleanup stage
+
+      [DUPLICATE_EMAIL]
+      1. Navigate to {{app_url}}/registration
+      2. Fill with the SAME email generated in HAPPY_PATH 
+         (use the generated_email value from the HAPPY_PATH result 
+         above, NOT a static email)
+      3. Click submit, wait 8000ms
+      4. Capture: final_url, error_message_text
+      5. Expected: final_url contains "/registration" AND 
+         error contains "already exists"
+
+      Return a SINGLE JSON with all test results, including the 
+      "generated_email" from HAPPY_PATH.
+    next:
+      state_id: cleanup_test_user
+  - id: cleanup_test_user
+    assistant_id: browser_tester
+    task: |
+      CLEANUP: Delete the dynamically generated test user via /admin.
+
+      Test Results: {{execute_relevant_tests}}
+
+      STEP 0: Extract generated_email from Test Results.
+      - If null/empty → Output "CLEANUP_SKIPPED (no user created)" and STOP.
+      - SAFETY: email MUST match ^qa_test_\d+@example\.com$
+        Otherwise → Output "CLEANUP_SKIPPED (safety)" and STOP.
+
+      STEP 1: Login as SUPER-ADMIN
+      - Navigate to {{app_url}}/login, wait 2000ms
+      - Fill email: super_admin_test@example.com, password: 123456
+      - Click submit, wait 3000ms
+
+      STEP 2: Open Admin Panel
+      - Navigate to {{app_url}}/admin, wait 3000ms
+
+      STEP 3: DISMISS modal "Upgrade to Admin" (it blocks clicks)
+      - Press Escape key
+      - Wait 500ms
+      - If modal still visible, click on dark overlay (outside modal card)
+      - Wait 500ms
+
+      STEP 4: Find the EXACT record containing target email
+      - Use this XPath-style logic via page.evaluate:
+        ```js
+        const targetEmail = "[Target Email]";
+        const records = Array.from(document.querySelectorAll('.record'));
+        const targetRecord = records.find(r => {
+          const span = r.querySelector('.record__title span');
+          return span && span.textContent.trim() === targetEmail;
+        });
+        if (!targetRecord) return { found: false };
+        const form = targetRecord.querySelector('form[action="/admin/delete-user"]');
+        const idInput = form ? form.querySelector('input[name="id"]') : null;
+        return { found: true, userId: idInput ? idInput.value : null };
+        ```
+      - If found: false → reload /admin once, wait 3000ms, retry
+      - If still not found → Output "CLEANUP_FAILED (email not in /admin DOM)" and STOP
+
+      STEP 5: Click the delete button INSIDE that record
+      - Selector: `.record:has(.record__title span:text("[Target Email]")) button.button_type_close`
+      - Fallback: use the form.submit() via evaluate:
+        ```js
+        const targetEmail = "[Target Email]";
+        const records = Array.from(document.querySelectorAll('.record'));
+        const r = records.find(x => 
+          x.querySelector('.record__title span')?.textContent.trim() === targetEmail);
+        if (r) r.querySelector('form[action="/admin/delete-user"]').submit();
+        ```
+      - Wait 3000ms for POST /admin/delete-user to complete and page to reload
+
+      STEP 6: VERIFY deletion
+      - Navigate to {{app_url}}/admin, wait 3000ms
+      - Re-run the search from STEP 4
+      - If email NOT found → Output "CLEANUP_SUCCESS"
+      - If email STILL found → Output "CLEANUP_FAILED: user still present after submit"
+
+      Return final status string.
+    next:
+      state_id: final_decision
+  - id: final_decision
+    assistant_id: qa_decision_llm
+    task: |
+      You are a QA Lead. Make the final PASS/FAIL decision based on 
+      executed tests.
+
+      Tests to run (planned): {{decide_what_to_test}}
+      Test results: {{execute_relevant_tests}}
+      Cleanup status: {{cleanup_test_user}}
+
+      Decision rules:
+      - PASS ONLY IF all EXECUTED tests have status "PASS"
+      - FAIL if ANY executed test has status "FAIL"
+      - If all tests were SKIPPED or NGROK_BLOCKED: 
+        output "INSUFFICIENT_EVIDENCE"
+      - Cleanup failure does NOT affect PASS/FAIL decision
+
+      Output EXACTLY:
+      DECISION: PASS | FAIL | INSUFFICIENT_EVIDENCE
+      CONFIDENCE: high | medium | low
+      REASON: <one sentence per executed test>
+    next:
+      state_id: human_review
+  - id: human_review
+    assistant_id: qa_decision_llm
+    interrupt_before: true
+    task: |
+      QA Workflow Decision Summary:
+
+      Ticket: {{read_ticket}}
+      Tests Planned: {{decide_what_to_test}}
+      Test Results: {{execute_relevant_tests}}
+      Cleanup Status: {{cleanup_test_user}}
+      Decision: {{final_decision}}
+
+      Review and click:
+      - "Continue" to apply decision (update Jira)
+      - "Cancel" to STOP without changes
+    next:
+      state_id: update_jira
+  - id: update_jira
+    assistant_id: jira_agent
+    task: |
+      Update Jira ticket {{ticket_url}} with a structured, concise QA report.
+
+      Test Results: {{execute_relevant_tests}}
+      Final Decision: {{final_decision}}
+
+      Instructions:
+      1. Start with the overall status: 
+         "🤖 Automated QA Verification: [PASS/FAIL]"
+      2. Add a section: "**Checked Test Cases:**"
+      3. Extract the names of the executed tests and list them as bullet 
+         points with their status (✅ PASS / ❌ FAIL).
+      4. If a test was skipped or pending (like AC6/BCrypt), add a single 
+         italicized line at the end: 
+         "*Note: AC6 is covered by Unit Tests.*" 
+         (Ensure it is NOT bold).
+      5. Do NOT include raw JSON or huge text blocks. Keep it under 10 lines.
+
+      DO NOT change ticket status. Only add the comment.
+    next:
+      state_id: create_bug_subtask
+  - id: create_bug_subtask
+    assistant_id: jira_agent
+    task: |
+      Check the final decision: {{final_decision}}
+
+      IF the decision contains "FAIL":
+        STEP 1: Search for existing Bug sub-tasks under {{ticket_url}}
+        - Look for sub-tasks with label "auto-verification-failed" or "e2e-failure"
+        - If found: Output "BUG_ALREADY_EXISTS (sub-task: [key])" and STOP
+
+        STEP 2: If no existing bug found, create new sub-task:
+        - Summary: "E2E QA Failed: {{final_decision}}"
+        - Description: |
+            ## Automated QA Verification Failure
+
+            **Parent Ticket:** {{ticket_url}}
+            **Decision:** {{final_decision}}
+
+            ## Test Results
+            {code:json}
+            {{execute_relevant_tests}}
+            {code}
+
+            ## Steps to Reproduce
+            1. Run QA Verification Workflow against parent ticket
+            2. Observe failure in test execution
+            3. See evidence above
+
+            ## Expected Behavior
+            All acceptance criteria should pass.
+
+            ## Actual Behavior
+            Test failed with reason stated in decision.
+        - Issue Type: Bug
+        - Labels: auto-generated, qa-workflow, e2e-failure
+        - Priority: Medium
+
+        After creating, return:
+        - Sub-task key (e.g., EPMESPROAD-12151)
+        - Sub-task URL
+        - Confirmation it's linked to parent
+
+      IF the decision is PASS or INSUFFICIENT_EVIDENCE:
+        Output: "NO_BUG_CREATED (decision was {{final_decision}})"
+    next:
+      state_id: end
+
+meta_states:
+  - type: assistant
+    is_connected: true
+    position:
+      x: 226
+      y: -280
+    measured:
+      width: 256
+      height: 66
+    id: read_ticket
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 382
+      y: 25
+    measured:
+      width: 256
+      height: 66
+    id: decide_what_to_test
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 628
+      y: -285
+    measured:
+      width: 256
+      height: 66
+    id: verify_app_health
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 759
+      y: 30
+    measured:
+      width: 256
+      height: 66
+    id: check_health_decision
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 970
+      y: -285
+    measured:
+      width: 256
+      height: 66
+    id: execute_relevant_tests
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 1146
+      y: 35
+    measured:
+      width: 256
+      height: 66
+    id: cleanup_test_user
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 1347
+      y: -285
+    measured:
+      width: 256
+      height: 66
+    id: final_decision
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 1523
+      y: 40
+    measured:
+      width: 256
+      height: 66
+    id: human_review
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 1714
+      y: -290
+    measured:
+      width: 256
+      height: 66
+    id: update_jira
+    selected: false
+  - type: assistant
+    is_connected: true
+    position:
+      x: 1911
+      y: 39
+    measured:
+      width: 256
+      height: 66
+    id: create_bug_subtask
+    selected: false
+  - id: start
+    type: start
+    is_connected: false
+    position:
+      x: 0
+      y: 20
+    measured:
+      width: 256
+      height: 66
+    selected: false
+    data: {}
+  - id: end
+    type: end
+    is_connected: true
+    position:
+      x: 2082
+      y: -299
+    measured:
+      width: 256
+      height: 66
+    selected: false
+    data: {}
