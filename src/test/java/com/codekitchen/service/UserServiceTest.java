@@ -26,6 +26,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -71,6 +72,17 @@ class UserServiceTest {
             assertThatThrownBy(() -> userService.getCurrentUser())
                     .isInstanceOf(ResourceNotFoundException.class)
                     .hasMessageContaining("Authenticated user = " + CALLER_EMAIL + " was not found");
+        }
+
+        @Test
+        void should_throwAuthCredentialsNotFound_when_noAuthentication() {
+            SecurityContextHolder.clearContext();
+
+            assertThatThrownBy(() -> userService.getCurrentUser())
+                    .isInstanceOf(AuthenticationCredentialsNotFoundException.class)
+                    .hasMessage("No authentication found in the security context");
+
+            then(userRepository).should(never()).findByEmailIgnoreCase(any());
         }
     }
 

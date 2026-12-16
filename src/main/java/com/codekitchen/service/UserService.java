@@ -1,5 +1,7 @@
 package com.codekitchen.service;
 
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -109,10 +111,17 @@ public class UserService {
      * Retrieves the user associated with the current security context.
      *
      * @return the authenticated user
+     * @throws AuthenticationCredentialsNotFoundException if the security context
+     *                                                    holds no authentication
      * @throws ResourceNotFoundException if the authenticated user's email is not found
      */
     public User getCurrentUser() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new AuthenticationCredentialsNotFoundException(
+                    "No authentication found in the security context");
+        }
+        String email = authentication.getName();
         return userRepository
             .findByEmailIgnoreCase(email)
             .orElseThrow(() ->

@@ -1,16 +1,6 @@
 ## PATH https://codemie.lab.epam.com/workflows/3532c05b-c338-404d-963b-b77b7ab96a20/edit
 ## NAME: AIST Jira-to-Browser QA Bot
 ## DESCRIPTION: Automates QA verification of Jira tickets using browser testing
-##
-read_ticket (Прочитал тикет)
-decide_what_to_test (Решил, что тестировать. Анализирует AC и решает, какие именно тесты нужно запустить (Happy Path, Дубликат, CSRF))
-verify_app_health (Проверил, что сайт работает. Открывает браузер и проверяет, что сайт вообще работает (открывается страница логина).)
-check_health_decision - Логика проверки. Если сайт упал — останавливает процесс. Если работает — говорит "Продолжай".
-execute_relevant_tests (ИИ открыл браузер, полазил по сайту, проверил регистрацию, дубликаты, CSRF).
-final_decision (ИИ подвел итог: "Всё проверил, багов нет, DECISION: PASS").
-human_review pause -  click Continue
-update_jira Пишет отчет
-end
 
 ##
 read_ticket - (Read the ticket)
